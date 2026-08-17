@@ -1,0 +1,11 @@
+{
+  "name": "Asistent Adrian",
+  "short_name": "Asistent",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#12100E",
+  "theme_color": "#12100E",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

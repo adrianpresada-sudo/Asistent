@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Asistent</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asistent">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12100E;
+    --panel:#1C1916;
+    --panel-2:#242019;
+    --line:#332C24;
+    --text:#F2EDE4;
+    --muted:#948A7C;
+    --amber:#E8A33D;
+    --amber-dim:#3A2E18;
+    --green:#5FA786;
+    --red:#D9645A;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  body{
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 100px;}
+
+  /* Header */
+  header{
+    padding:calc(env(safe-area-inset-top) + 20px) 16px 14px;
+    max-width:640px;margin:0 auto;
+    display:flex;align-items:flex-end;justify-content:space-between;
+  }
+  header .greet{font-size:26px;font-weight:600;letter-spacing:-0.01em;}
+  header .date{color:var(--muted);font-size:13px;margin-top:2px;text-transform:capitalize;}
+  .bell{
+    position:relative;width:42px;height:42px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    flex-shrink:0;
+  }
+  .bell svg{width:19px;height:19px;stroke:var(--text);}
+  .bell .dot{
+    position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;
+    background:var(--red);display:none;
+  }
+  .bell.has-alerts .dot{display:block;}
+
+  /* Today strip */
+  .today-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:18px;
+  }
+  .today-card .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:8px;}
+  .today-empty{color:var(--muted);font-size:14px;}
+  .today-item{
+    display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line);
+  }
+  .today-item:first-of-type{border-top:none;}
+  .today-item .pname{color:var(--muted);font-size:12px;flex-shrink:0;}
+  .today-item.overdue .pname{color:var(--red);}
+
+  /* Project chips */
+  .proj-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none;}
+  .proj-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0;padding:9px 15px;border-radius:100px;background:var(--panel);
+    border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:500;
+    cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip .swatch{width:8px;height:8px;border-radius:50%;}
+  .chip.active{background:var(--amber-dim);color:var(--amber);border-color:#5B451F;}
+  .chip.add{color:var(--amber);border-style:dashed;}
+
+  /* Tabs */
+  .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:100px;padding:4px;margin-bottom:16px;}
+  .tab{flex:1;text-align:center;padding:9px 0;border-radius:100px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .tab.active{background:var(--amber);color:#1A1408;}
+
+  /* Lists */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px;margin-bottom:14px;}
+  .row{
+    display:flex;align-items:flex-start;gap:11px;padding:13px 12px;border-top:1px solid var(--line);
+  }
+  .row:first-child{border-top:none;}
+  .check{
+    width:21px;height:21px;border-radius:7px;border:1.5px solid var(--muted);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .check.done{background:var(--green);border-color:var(--green);}
+  .check.done svg{width:12px;height:12px;stroke:#12100E;}
+  .row .body{flex:1;min-width:0;}
+  .row .txt{font-size:15px;line-height:1.4;word-wrap:break-word;}
+  .row.done .txt{color:var(--muted);text-decoration:line-through;}
+  .row .meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
+  .row .meta.overdue{color:var(--red);font-weight:600;}
+  .row .del{color:var(--muted);font-size:18px;cursor:pointer;padding:2px 4px;flex-shrink:0;}
+  .empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:14px;}
+
+  /* Composer */
+  .composer{
+    position:fixed;bottom:0;left:0;right:0;
+    background:linear-gradient(to top, var(--bg) 60%, transparent);
+    padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);
+  }
+  .composer-inner{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:100px;padding:6px 6px 6px 16px;}
+  .composer input[type=text]{
+    flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;font-family:'Inter',sans-serif;
+  }
+  .composer input::placeholder{color:var(--muted);}
+  .composer select{
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;
+    border-radius:100px;padding:6px 8px;flex-shrink:0;
+  }
+  .composer .send{
+    width:36px;height:36px;border-radius:50%;background:var(--amber);border:none;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .composer .send svg{width:16px;height:16px;stroke:#1A1408;stroke-width:2.5;}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:50;}
+  .overlay.show{display:flex;}
+  .sheet{
+    background:var(--panel);border-radius:20px 20px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);
+    width:100%;max-width:640px;margin:0 auto;
+  }
+  .sheet h3{margin:0 0 14px;font-size:19px;}
+  .sheet input,.sheet select{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    padding:12px 14px;border-radius:10px;font-size:15px;margin-bottom:10px;font-family:'Inter',sans-serif;
+  }
+  .sheet .swatches{display:flex;gap:9px;margin-bottom:16px;}
+  .sw{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+  .sw.sel{border-color:var(--text);}
+  .sheet .actions{display:flex;gap:10px;}
+  .btn{flex:1;padding:13px;border-radius:10px;border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+  .btn.primary{background:var(--amber);color:#1A1408;}
+  .btn.ghost{background:var(--panel-2);color:var(--muted);border:1px solid var(--line);}
+
+  .toast{
+    position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%) translateY(-140%);
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:100px;
+    font-size:13.5px;z-index:60;transition:transform .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  .loading{display:flex;align-items:center;justify-content:center;height:60vh;color:var(--muted);font-size:14px;}
+</style>
+</head>
+<body>
+
+<div id="app"><div class="loading">Se conecteaza...</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCY8U1vkZDrM_4jqHL4cooTogNUCyo01Ds",
+  authDomain: "serviceauto-f46c5.firebaseapp.com",
+  projectId: "serviceauto-f46c5",
+  storageBucket: "serviceauto-f46c5.firebasestorage.app",
+  messagingSenderId: "257336890337",
+  appId: "1:257336890337:web:f4bc7590334c626f02f8a0"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+// Separate collections (prefixed) so this never touches Service CarHunt data.
+const COL = {
+  projects: collection(db, 'assistant_projects'),
+  items: collection(db, 'assistant_items') // notes, todos, recurring — all one collection, typed by `kind`
+};
+
+const COLORS = ['#E8A33D','#5FA786','#6E9BD1','#C97BC4','#D9645A','#8C8378'];
+
+let state = {
+  projects: [],
+  items: [],
+  activeProject: null, // null = "General"
+  tab: 'todo', // note | todo | recurring
+  ready: false
+};
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ===== date helpers =====
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){
+  if(!d) return '';
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+}
+function addInterval(dateStr, freq){
+  const d = new Date(dateStr+'T00:00:00');
+  if(freq==='zilnic') d.setDate(d.getDate()+1);
+  else if(freq==='saptamanal') d.setDate(d.getDate()+7);
+  else if(freq==='lunar') d.setMonth(d.getMonth()+1);
+  return d.toISOString().slice(0,10);
+}
+
+// ===== Firestore listeners =====
+onSnapshot(query(COL.projects, orderBy('createdAt','asc')), (snap)=>{
+  state.projects = snap.docs.map(d=>({id:d.id,...d.data()}));
+  state.ready = true;
+  render();
+});
+onSnapshot(query(COL.items, orderBy('createdAt','desc')), (snap)=>{
+  state.items = snap.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+  checkAlerts();
+});
+
+// ===== mutations =====
+window.addProject = async function(name, color){
+  if(!name.trim()) return;
+  await addDoc(COL.projects, { name: name.trim(), color, createdAt: serverTimestamp() });
+  toast('Proiect adaugat');
+};
+window.addItem = async function(text, kind, extra={}){
+  if(!text.trim()) return;
+  await addDoc(COL.items, {
+    text: text.trim(), kind, projectId: state.activeProject,
+    done:false, createdAt: serverTimestamp(), ...extra
+  });
+};
+window.toggleDone = async function(id){
+  const item = state.items.find(i=>i.id===id);
+  if(!item) return;
+  await updateDoc(doc(db,'assistant_items',id), { done: !item.done });
+};
+window.completeRecurring = async function(id){
+  const item = state.items.find(i=>i.id===id);
+  if(!item) return;
+  const next = addInterval(todayStr(), item.freq);
+  await updateDoc(doc(db,'assistant_items',id), { nextDue: next, lastDone: todayStr() });
+  toast('Bifat pentru azi. Urmatoarea: '+fmtDate(next));
+};
+window.deleteItem = async function(id){
+  await deleteDoc(doc(db,'assistant_items',id));
+};
+
+// ===== alerts (sound + notification) =====
+let alertedIds = new Set(JSON.parse(localStorage.getItem('alertedIds')||'[]'));
+function saveAlerted(){ localStorage.setItem('alertedIds', JSON.stringify([...alertedIds])); }
+
+function dueItems(){
+  const t = todayStr();
+  return state.items.filter(it=>{
+    if(it.kind==='todo' && !it.done && it.dueDate && it.dueDate<=t) return true;
+    if(it.kind==='recurring' && it.nextDue && it.nextDue<=t) return true;
+    return false;
+  });
+}
+
+function playBeep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.18].forEach((delay,i)=>{
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = i===0?880:1046;
+      g.gain.setValueAtTime(0.001, ctx.currentTime+delay);
+      g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime+delay+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+delay+0.32);
+      o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+0.34);
+    });
+  }catch(e){}
+}
+
+function checkAlerts(){
+  const due = dueItems();
+  const bell = document.getElementById('bell');
+  if(bell) bell.classList.toggle('has-alerts', due.length>0);
+
+  const newlyDue = due.filter(it=>!alertedIds.has(it.id));
+  if(newlyDue.length){
+    playBeep();
+    newlyDue.forEach(it=>alertedIds.add(it.id));
+    saveAlerted();
+    if('Notification' in window && Notification.permission==='granted'){
+      const n = new Notification('Ai task-uri scadente', {
+        body: newlyDue.slice(0,3).map(i=>i.text).join(' • '),
+        icon:'icon.svg'
+      });
+    }
+  }
+}
+setInterval(checkAlerts, 60000);
+
+window.askNotifPermission = async function(){
+  if('Notification' in window){
+    const p = await Notification.requestPermission();
+    toast(p==='granted' ? 'Notificari activate' : 'Notificari refuzate');
+  }
+};
+
+// ===== render =====
+function projectName(id){
+  if(!id) return 'General';
+  return state.projects.find(p=>p.id===id)?.name || 'General';
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const due = dueItems();
+
+  const todayHtml = due.length ? due.slice(0,6).map(it=>{
+    const overdue = (it.dueDate && it.dueDate<todayStr()) || (it.nextDue && it.nextDue<todayStr());
+    return `<div class="today-item ${overdue?'overdue':''}">
+      <span class="pname">${projectName(it.projectId)}</span>
+      <span>${escapeHtml(it.text)}</span>
+    </div>`;
+  }).join('') : `<div class="today-empty">Nimic scadent azi. Bravo.</div>`;
+
+  const chips = [`<div class="chip ${state.activeProject===null?'active':''}" onclick="setProject(null)">General</div>`]
+    .concat(state.projects.map(p=>`
+      <div class="chip ${state.activeProject===p.id?'active':''}" onclick="setProject('${p.id}')">
+        <span class="swatch" style="background:${p.color}"></span>${escapeHtml(p.name)}
+      </div>`))
+    .concat([`<div class="chip add" onclick="openProjectModal()">+ Proiect</div>`])
+    .join('');
+
+  const items = state.items.filter(it=>it.projectId===state.activeProject && it.kind===state.tab);
+  const listHtml = items.length ? items.map(it=>rowHtml(it)).join('') : `<div class="empty">${emptyMsg(state.tab)}</div>`;
+
+  app.innerHTML = `
+    <header>
+      <div>
+        <div class="greet">Salut, Adrian</div>
+        <div class="date">${new Date().toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'})}</div>
+      </div>
+      <div class="bell" id="bell" onclick="askNotifPermission()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="dot"></span>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="today-card">
+        <div class="label">Azi</div>
+        ${todayHtml}
+      </div>
+
+      <div class="proj-row">${chips}</div>
+
+      <div class="tabs">
+        <div class="tab ${state.tab==='todo'?'active':''}" onclick="setTab('todo')">To-Do</div>
+        <div class="tab ${state.tab==='note'?'active':''}" onclick="setTab('note')">Notite</div>
+        <div class="tab ${state.tab==='recurring'?'active':''}" onclick="setTab('recurring')">Recurente</div>
+      </div>
+
+      <div class="card">${listHtml}</div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        ${state.tab==='recurring' ? `
+          <input type="text" id="inp" placeholder="Task recurent nou...">
+          <select id="freq">
+            <option value="zilnic">Zilnic</option>
+            <option value="saptamanal">Saptamanal</option>
+            <option value="lunar">Lunar</option>
+          </select>
+        ` : state.tab==='todo' ? `
+          <input type="text" id="inp" placeholder="To-do nou...">
+          <input type="date" id="due" style="background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:100px;padding:6px 8px;font-size:12px;flex-shrink:0;width:118px;">
+        ` : `
+          <input type="text" id="inp" placeholder="Notita noua...">
+        `}
+        <button class="send" onclick="submitComposer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay" id="modal">
+      <div class="sheet">
+        <h3>Proiect nou</h3>
+        <input type="text" id="projName" placeholder="Nume proiect">
+        <div class="swatches" id="swatches"></div>
+        <div class="actions">
+          <button class="btn ghost" onclick="closeProjectModal()">Renunta</button>
+          <button class="btn primary" onclick="saveProject()">Salveaza</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('inp')?.addEventListener('keydown', e=>{ if(e.key==='Enter') submitComposer(); });
+}
+
+function rowHtml(it){
+  const isTodo = it.kind==='todo';
+  const isRec = it.kind==='recurring';
+  let meta = '';
+  if(isTodo && it.dueDate){
+    const overdue = it.dueDate < todayStr() && !it.done;
+    meta = `<div class="meta ${overdue?'overdue':''}">${overdue?'Restant • ':''}${fmtDate(it.dueDate)}</div>`;
+  }
+  if(isRec){
+    const overdue = it.nextDue && it.nextDue < todayStr();
+    meta = `<div class="meta ${overdue?'overdue':''}">${it.freq==='zilnic'?'Zilnic':it.freq==='saptamanal'?'Saptamanal':'Lunar'} • urmatorul: ${fmtDate(it.nextDue)}</div>`;
+  }
+  const checkBox = (isTodo || isRec) ? `
+    <div class="check ${it.done?'done':''}" onclick="${isRec ? `completeRecurring('${it.id}')` : `toggleDone('${it.id}')`}">
+      ${it.done ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+    </div>` : `<div style="width:21px;flex-shrink:0"></div>`;
+
+  return `<div class="row ${it.done?'done':''}">
+    ${checkBox}
+    <div class="body">
+      <div class="txt">${escapeHtml(it.text)}</div>
+      ${meta}
+    </div>
+    <div class="del" onclick="deleteItem('${it.id}')">&times;</div>
+  </div>`;
+}
+
+function emptyMsg(tab){
+  if(tab==='todo') return 'Niciun to-do inca. Adauga unul mai jos.';
+  if(tab==='note') return 'Nicio notita inca.';
+  return 'Niciun task recurent inca.';
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+window.setProject = (id)=>{ state.activeProject = id; render(); };
+window.setTab = (t)=>{ state.tab = t; render(); };
+
+window.submitComposer = ()=>{
+  const inp = document.getElementById('inp');
+  const val = inp.value;
+  if(!val.trim()) return;
+  if(state.tab==='recurring'){
+    const freq = document.getElementById('freq').value;
+    window.addItem(val, 'recurring', { freq, nextDue: todayStr(), lastDone:null });
+  } else if(state.tab==='todo'){
+    const due = document.getElementById('due').value;
+    window.addItem(val, 'todo', { dueDate: due||null });
+  } else {
+    window.addItem(val, 'note');
+  }
+  inp.value='';
+  if(document.getElementById('due')) document.getElementById('due').value='';
+};
+
+let selectedColor = COLORS[0];
+window.openProjectModal = ()=>{
+  document.getElementById('modal').classList.add('show');
+  const sw = document.getElementById('swatches');
+  sw.innerHTML = COLORS.map(c=>`<div class="sw ${c===selectedColor?'sel':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`).join('');
+};
+window.closeProjectModal = ()=>{ document.getElementById('modal').classList.remove('show'); };
+window.pickColor = (c)=>{ selectedColor=c; openProjectModal(); };
+window.saveProject = ()=>{
+  const name = document.getElementById('projName').value;
+  window.addProject(name, selectedColor);
+  closeProjectModal();
+};
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
